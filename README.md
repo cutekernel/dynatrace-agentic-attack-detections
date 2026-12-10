@@ -17,6 +17,15 @@ This pack installs a Davis custom alert that detects high-confidence
 agentic-attack User-Agent indicators in Dynatrace spans and logs.
 
 Dynatrace must already ingest the User-Agent in a span or log.
+The installer reads `indicators.csv` automatically; customers do not upload it
+separately.
+
+Clone the repository:
+
+```bash
+git clone git@github.com:cutekernel/dynatrace-agentic-attack-detections.git
+cd dynatrace-agentic-attack-detections
+```
 
 ## Find the deployment parameters
 
