@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "agentic-user-agent-davis-alert-pack",
+  "displayName": "Agentic User-Agent Davis Alert Pack",
+  "version": "1.0.0",
+  "vendor": "ThreatDefence",
+  "description": "Portable Dynatrace Davis alert for high-confidence agentic-framework user-agent indicators.",
+  "detectors": [
+    {
+      "title": "Agentic IOC | Portable user-agent detector",
+      "ruleId": "agentic_user_agent_ioc",
+      "schemaId": "builtin:davis.anomaly-detectors",
+      "defaultEnabled": false
+    }
+  ],
+  "requirements": {
+    "platform": "Dynatrace SaaS",
+    "cli": "dtctl",
+    "data": [
+      "Grail logs or spans containing HTTP user-agent data"
+    ]
+  }
+}
