@@ -5,10 +5,13 @@
 - Dynatrace SaaS with Grail
 - Python 3
 - `dtctl` installed and authenticated
-- A user or service user with:
-  - `settings:objects:write`
+- The installing user needs `settings:objects:write`
+- The alert execution user needs:
   - `storage:logs:read`
   - `storage:spans:read`
+- When using the current user as the execution user:
+  - `davis:analyzers:execute`
+- When using a service user as the execution user:
   - `iam:service-users:use`
 
 ## What this is for
@@ -23,7 +26,7 @@ separately.
 Clone the repository:
 
 ```bash
-git clone git@github.com:cutekernel/dynatrace-agentic-attack-detections.git
+git clone https://github.com/cutekernel/dynatrace-agentic-attack-detections.git
 cd dynatrace-agentic-attack-detections
 ```
 
@@ -47,7 +50,10 @@ To use a dedicated service user, find its UUID:
 dtctl get users --filter "SERVICE_USER_NAME_OR_EMAIL" --plain
 ```
 
-Use the context as `CUSTOMER_CONTEXT` and the UUID as `SERVICE_USER_UUID`.
+This lookup also requires `iam:users:read`.
+
+Use the context as `CUSTOMER_CONTEXT` and the selected user UUID as
+`ACTOR_UUID`.
 
 ## Upload the custom alert
 
@@ -56,7 +62,7 @@ Validate without changing the tenant:
 ```bash
 python3 install.py \
   --context CUSTOMER_CONTEXT \
-  --actor SERVICE_USER_UUID
+  --actor ACTOR_UUID
 ```
 
 Upload and enable the alert:
@@ -64,14 +70,18 @@ Upload and enable the alert:
 ```bash
 python3 install.py \
   --context CUSTOMER_CONTEXT \
-  --actor SERVICE_USER_UUID \
+  --actor ACTOR_UUID \
   --apply \
   --enabled
 ```
+
+Run the upload command only once. Running it again can create a duplicate
+detector.
 
 Confirm it was created:
 
 ```bash
 dtctl describe anomaly-detector \
-  "Agentic IOC | Portable user-agent detector"
+  "Agentic IOC | Portable user-agent detector" \
+  --context CUSTOMER_CONTEXT
 ```
