@@ -1,5 +1,9 @@
 # Dynatrace Agentic Attack Detections
 
+Deployable Dynatrace Davis alert pack for detecting high-confidence User-Agent
+indicators associated with agentic attack frameworks. It searches Grail spans
+and logs and creates a custom alert for each matching host and indicator.
+
 ## Prerequisites
 
 - Dynatrace SaaS with Grail
