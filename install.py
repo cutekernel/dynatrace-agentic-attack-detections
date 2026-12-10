@@ -58,7 +58,7 @@ def build_query(indicators: list[str]) -> str:
       `http.request.header.user-agent`,
       browser.user_agent
     )
-| fields observed_at, telemetry_source, source_host, user_agent
+| fields observed_at, telemetry_source, source_host, dt.smartscape.host, user_agent
 | append [
     fetch logs, from: -5m
     | fieldsAdd
@@ -74,7 +74,7 @@ def build_query(indicators: list[str]) -> str:
           http.user_agent,
           aws.cloudtrail.user_agent
         )
-    | fields observed_at, telemetry_source, source_host, user_agent
+    | fields observed_at, telemetry_source, source_host, dt.smartscape.host, user_agent
   ]
 | filter isNotNull(user_agent)
 | fieldsAdd user_agent = trim(replaceString(user_agent, "+", " "))
@@ -84,7 +84,7 @@ def build_query(indicators: list[str]) -> str:
     first_seen = min(observed_at),
     last_seen = max(observed_at),
     telemetry_sources = collectDistinct(telemetry_source)
-  }}, by: {{source_host, indicator = user_agent}}
+  }}, by: {{dt.smartscape.host, source_host, indicator = user_agent}}
 | append [
     fetch logs, from: -5m
     | fieldsAdd
@@ -104,7 +104,7 @@ def build_query(indicators: list[str]) -> str:
         hits = count(),
         first_seen = min(timestamp),
         last_seen = max(timestamp)
-      }}, by: {{source_host}}
+      }}, by: {{dt.smartscape.host, source_host}}
     | fieldsAdd
         indicator = "IOC user-agent value in raw log content",
         telemetry_sources = array("raw-log-content")
@@ -136,6 +136,10 @@ def build_detector(query: str, actor: str, enabled: bool) -> dict:
             },
             "eventTemplate": {
                 "properties": [
+                    {
+                        "key": "dt.source_entity",
+                        "value": "{dims:dt.smartscape.host}",
+                    },
                     {"key": "event.type", "value": "CUSTOM_ALERT"},
                     {
                         "key": "event.name",
